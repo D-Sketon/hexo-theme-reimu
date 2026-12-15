@@ -23,7 +23,7 @@
     <div class="post-info">
       <div class="post-meta">
         <span><span class="icon-calendar"></span><%- date(post.date, "YYYY-MM-DD") %></span>
-        <%_ if (theme.show_update_time) { _%>
+        <%_ if (theme.show_update_time && post.updated.getTime() !== post.date.getTime()) { _%>
           <span><span class="icon-calendar-plus"></span><%- date(post.updated, "YYYY-MM-DD") %></span>
         <%_ } _%>
         <span><span class="icon-pencil"></span><%= _p('post.count', wordcount(post.content, post._id)) %></span>
