@@ -150,6 +150,7 @@ social:
   # telegram: https://t.me/yourname
   # discord: https://discordapp.com/users/yourname
   # steam: https://steamcommunity.com/id/yourname
+  # mastodon: https://yourserver.tld/@yourname
   # weixin:
   # qq:
   # tiktok:
@@ -208,7 +209,7 @@ reimu_cursor:
     text: ../images/cursor/reimu-cursor-text.png
 
 # set to false to enable fontawesome
-icon_font: 4552607_ex15nbittbh
+icon_font: 4552607_q6arz11dnbh
 
 # Font loading strategy
 # Custom Font -> Google Fonts -> Local FallBack Font

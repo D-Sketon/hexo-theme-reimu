@@ -823,7 +823,7 @@ For more information, please refer to [How to add multi-language support to Hexo
 By default, this theme uses its own provided iconfont (v0.1.3+)
 
 ```yml
-icon_font: 4552607_ex15nbittbh
+icon_font: 4552607_q6arz11dnbh
 ```
 
 If you want to continue using fontawesome icons, set `icon_font` to `false`. This will use the corresponding fontawesome from the `vendor`

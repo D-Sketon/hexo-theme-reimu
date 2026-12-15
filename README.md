@@ -824,7 +824,7 @@ lang: en
 Icon 默认使用本主题提供的 iconfont（v0.1.3+）
 
 ```yml
-icon_font: 4552607_ex15nbittbh
+icon_font: 4552607_q6arz11dnbh
 ```
 
 如果想要继续使用 fontawesome 图标，请将 `icon_font` 设置为 `false`，此时会使用 `vendor` 中对应的 fontawesome

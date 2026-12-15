@@ -395,6 +395,14 @@ if (('deviantart' in social-keys) || (hexo-config('triangle_badge.icon') == 'dev
   }
 }
 
+if (('mastodon' in social-keys) || (hexo-config('triangle_badge.icon') == 'mastodon')) {
+  .icon-mastodon {
+    &:before {
+      content: '\f4f6';
+    }
+  }
+}
+
 if (('stackoverflow' in social-keys) || (hexo-config('triangle_badge.icon') == 'stackoverflow')) {
   .icon-stackoverflow {
     &:before {
