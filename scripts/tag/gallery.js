@@ -20,7 +20,7 @@ const createGalleryItem = (imgTag) => {
 
 hexo.extend.tag.register(
   "gallery",
-  function (args, content) {
+  function (_args, content) {
     if (!asyncCss) {
       asyncCss = hexo.extend.helper.get("asyncCss").bind(hexo);
     }

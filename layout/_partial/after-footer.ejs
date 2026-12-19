@@ -224,6 +224,7 @@ _%>
       <%_ } _%>
       <%- js({ src: 'js/tabs.js', 'data-pjax': true, defer: true }) %>
       <%- js({ src: 'js/gallery.js', 'data-pjax': true, defer: true }) %>
+      <%- js({ src: 'js/tagRoulette.js', 'data-pjax': true, defer: true }) %>
       <%_ if (Array.isArray(theme.share) && theme.share.includes("weixin")) { _%>
         <%- vendor('snapdom', { defer: true, 'data-pjax': true }) %>
         <%- vendor('qrcode', { defer: true, 'data-pjax': true }) %>
