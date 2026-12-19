@@ -7,6 +7,36 @@
   <%- partial('analytics/clarity', null, { cache: true }) %>
   <%- partial('analytics/baidu-analytics', null, { cache: true }) %>
   <%- tagCached('themeConfig', themeConfig) %>
+  <script>
+    (function () {
+      const root = document.documentElement;
+      const media = window.matchMedia("(prefers-color-scheme: dark)");
+      const defaultMode = root.getAttribute("data-theme-mode") || "auto";
+      let mode = localStorage.getItem("dark_mode") || defaultMode;
+      localStorage.setItem("dark_mode", mode);
+      const apply = (emit) => {
+        const isDark = mode === "true" || (mode === "auto" && media.matches);
+        root.setAttribute("data-theme-mode", mode);
+        root.style.colorScheme = isDark ? "dark" : "light";
+        if (isDark) root.setAttribute("data-theme", "dark");
+        else root.removeAttribute("data-theme");
+        if (emit) document.body.dispatchEvent(new CustomEvent("reimu:theme-set", { detail: { isDark, mode } }));
+      };
+      window.__reimuSetTheme = (next) => {
+        mode = next;
+        localStorage.setItem("dark_mode", mode);
+        apply(true);
+      };
+      apply(false);
+      media.addEventListener("change", () => mode === "auto" && apply(true));
+      window.addEventListener("storage", (event) => {
+        if (event.key === "dark_mode" || event.key === null) {
+          mode = localStorage.getItem("dark_mode") || defaultMode;
+          apply(true);
+        }
+      });
+    })();
+  </script>
   <%_
     let title = page.title;
     if (is_archive()) {

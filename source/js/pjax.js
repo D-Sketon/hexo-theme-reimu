@@ -35,7 +35,7 @@ function loadScripts(scripts, index) {
       .catch((error) => {
         console.error(
           `Failed to load script: ${src || "inline script"}`,
-          error
+          error,
         );
         loadScripts(scripts, index + 1);
       });
@@ -52,7 +52,7 @@ if (window.Pjax) {
     const currentUrl = window.location.href;
     const currentPathname = new URL(currentUrl).pathname.replace(
       basePathname,
-      ""
+      "",
     );
     const aLinks = document.querySelectorAll("a[href]");
     const pjaxLinks = [];
@@ -81,7 +81,7 @@ if (window.Pjax) {
       const absoluteUrl = new URL(aLinkHref, currentUrl).href;
       const absolutePathname = new URL(absoluteUrl).pathname.replace(
         basePathname,
-        ""
+        "",
       );
 
       if (!absolutePathname || !currentPathname) {
@@ -90,12 +90,12 @@ if (window.Pjax) {
       }
 
       const currentLangIndex = i18nLanguages.findIndex((lang) =>
-        currentPathname.startsWith(lang)
+        currentPathname.startsWith(lang),
       );
       if (currentLangIndex > -1) {
         // 当前属于多语言站点
         const absoluteLangIndex = i18nLanguages.findIndex((lang) =>
-          absolutePathname.startsWith(lang)
+          absolutePathname.startsWith(lang),
         );
         if (absoluteLangIndex === currentLangIndex) {
           // 同一语言站点，可以使用 pjax
@@ -104,7 +104,7 @@ if (window.Pjax) {
       } else {
         // 当前属于默认语言站点
         const absoluteLangIndex = i18nLanguages.findIndex((lang) =>
-          absolutePathname.startsWith(lang)
+          absolutePathname.startsWith(lang),
         );
         if (absoluteLangIndex === -1) {
           // 同一语言站点，可以使用 pjax
@@ -197,7 +197,10 @@ window.addEventListener("pjax:success", () => {
 });
 window.addEventListener("pjax:complete", () => {
   _$("#header-nav")?.classList.remove("header-nav-hidden");
-  const mode = window.localStorage.getItem("dark_mode");
+  const mode =
+    window.localStorage.getItem("dark_mode") ||
+    document.documentElement.getAttribute("data-theme-mode") ||
+    "auto";
   document.body.dispatchEvent(
     new CustomEvent("reimu:theme-set", {
       detail: {
@@ -205,9 +208,9 @@ window.addEventListener("pjax:complete", () => {
           mode === "true" ||
           (mode === "auto" &&
             window.matchMedia("(prefers-color-scheme: dark)").matches),
-        mode: mode || "auto",
+        mode,
       },
-    })
+    }),
   );
   // destroy waline
   if (window.walineInstance) {

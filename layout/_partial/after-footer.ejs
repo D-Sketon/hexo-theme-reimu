@@ -205,7 +205,10 @@ _%>
             initMermaid(isDark ? 'dark' : 'default');
           });
 
-          const mode = localStorage.getItem('dark_mode');
+          const mode =
+            localStorage.getItem('dark_mode') ||
+            document.documentElement.getAttribute('data-theme-mode') ||
+            'auto';
           if (mode === 'auto') {
             const osMode = window.matchMedia("(prefers-color-scheme: dark)").matches;
             initMermaid(osMode ? 'dark' : 'default');

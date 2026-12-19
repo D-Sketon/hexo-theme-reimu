@@ -7,10 +7,13 @@ window.throttle = (func, limit) => {
       lastRan = Date.now();
     } else {
       clearTimeout(lastFunc);
-      lastFunc = setTimeout(() => {
-        func(...args);
-        lastRan = Date.now();
-      }, limit - (Date.now() - lastRan));
+      lastFunc = setTimeout(
+        () => {
+          func(...args);
+          lastRan = Date.now();
+        },
+        limit - (Date.now() - lastRan),
+      );
     }
   };
 };
@@ -24,7 +27,7 @@ window.throttle = (func, limit) => {
     target.prototype.addEventListener = target.prototype.on = function (
       name,
       listener,
-      options
+      options,
     ) {
       this.__listeners__ = this.__listeners__ || {};
       this.__listeners__[name] = this.__listeners__[name] || [];
@@ -42,7 +45,7 @@ window.throttle = (func, limit) => {
     target.prototype.removeEventListener = target.prototype.off = function (
       name,
       listener,
-      options
+      options,
     ) {
       if (!this.__listeners__ || !this.__listeners__[name]) {
         return this;
@@ -58,7 +61,7 @@ window.throttle = (func, limit) => {
       this._removeEventListener(name, listener, options);
       this.__listeners__[name] = this.__listeners__[name].filter(
         ([l, o]) =>
-          l !== listener || JSON.stringify(o) !== JSON.stringify(options)
+          l !== listener || JSON.stringify(o) !== JSON.stringify(options),
       );
       if (this.__listeners__[name].length === 0) {
         delete this.__listeners__[name];
@@ -71,59 +74,39 @@ window.throttle = (func, limit) => {
   window._$$ = (selector) => document.querySelectorAll(selector);
 
   // dark_mode
-  const osMode = window.matchMedia("(prefers-color-scheme: dark)").matches;
-  function setTheme(config) {
-    const isAuto = config === "auto";
-    const isDark = config === "true" || (isAuto && osMode);
-
-    if (isDark) {
-      document.documentElement.setAttribute("data-theme", "dark");
-    } else {
-      document.documentElement.removeAttribute("data-theme");
-    }
-    localStorage.setItem("dark_mode", config);
-
-    if (themeButton) {
-      themeButton.id = `nav-${
-        config === "true"
-          ? "moon"
-          : config === "false"
-          ? "sun"
-          : "circle-half-stroke"
-      }-btn`;
-    }
-
-    document.body.dispatchEvent(
-      new CustomEvent("reimu:theme-set", {
-        detail: { isDark, mode: config },
-      })
-    );
-  }
-
   const dmConfig = window.REIMU_CONFIG?.dark_mode || {};
   let themeButton = null;
+
+  const updateThemeButton = (mode) => {
+    if (!themeButton) return;
+    themeButton.id = `nav-${
+      mode === "true" ? "moon" : mode === "false" ? "sun" : "circle-half-stroke"
+    }-btn`;
+  };
 
   if (dmConfig.button !== false) {
     themeButton = document.createElement("a");
     themeButton.className = "nav-icon dark-mode-btn";
     _$("#sub-nav")?.append(themeButton);
+    updateThemeButton(
+      document.documentElement.getAttribute("data-theme-mode") || "auto",
+    );
 
     themeButton.addEventListener(
       "click",
       throttle(() => {
         const modes = ["auto", "false", "true"];
-        const nextMode =
-          modes[(modes.indexOf(localStorage.getItem("dark_mode")) + 1) % 3];
-        setTheme(nextMode);
-      }, 1000)
+        const current =
+          document.documentElement.getAttribute("data-theme-mode") || "auto";
+        const nextMode = modes[(modes.indexOf(current) + 1) % 3];
+        window.__reimuSetTheme(nextMode);
+      }, 1000),
     );
-  }
 
-  const savedMode =
-    localStorage.getItem("dark_mode") ||
-    document.documentElement.getAttribute("data-theme-mode") ||
-    "auto";
-  setTheme(savedMode);
+    document.body.addEventListener("reimu:theme-set", (event) => {
+      updateThemeButton(event.detail.mode);
+    });
+  }
 
   let oldScrollTop = 0;
   document.addEventListener("scroll", () => {
@@ -196,11 +179,11 @@ window.throttle = (func, limit) => {
     const applyScheme = (scheme) => {
       document.documentElement.style.setProperty(
         "--md-sys-color-primary-light",
-        extractor.hexFromArgb(scheme.schemes.light.props.primary)
+        extractor.hexFromArgb(scheme.schemes.light.props.primary),
       );
       document.documentElement.style.setProperty(
         "--md-sys-color-primary-dark",
-        extractor.hexFromArgb(scheme.schemes.dark.props.primary)
+        extractor.hexFromArgb(scheme.schemes.dark.props.primary),
       );
     };
     async function generateScheme(imageFile) {
@@ -224,7 +207,7 @@ window.throttle = (func, limit) => {
             () => {
               generateScheme(bannerElement);
             },
-            { once: true }
+            { once: true },
           );
         }
       } else if (window.bannerElement?.style.background) {
@@ -250,7 +233,7 @@ var safeImport = async (url, integrity) => {
 
   const actualHash = await crypto.subtle.digest(
     "SHA-384",
-    new TextEncoder().encode(moduleContent)
+    new TextEncoder().encode(moduleContent),
   );
   const hashBase64 =
     "sha384-" + btoa(String.fromCharCode(...new Uint8Array(actualHash)));
