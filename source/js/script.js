@@ -122,12 +122,6 @@ window.throttle = (func, limit) => {
     }
   });
 
-  if (window.Pace) {
-    Pace.on("done", () => {
-      Pace.sources[0].elements = [];
-    });
-  }
-
   // generateScheme
   if (window.materialTheme) {
     const extractor = new materialTheme.ColorThemeExtractor({

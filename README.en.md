@@ -896,15 +896,6 @@ google_analytics: false
 clarity: false
 ```
 
-#### Pace Progress Bar
-
-Enabled by default
-
-```yaml
-pace:
-  enable: true
-```
-
 #### Firework
 
 Enabled by default

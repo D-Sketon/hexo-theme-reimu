@@ -113,9 +113,6 @@
       <%- asyncCss({href: vendorCdn(theme.vendor.css.gitalk)[0], integrity: vendorCdnIntegrity(theme.vendor.css.gitalk)[0], crossorigin: "anonymous"}) %>
     <%_ } _%>
   <%_ } _%>
-  <%_ if (theme.pace.enable) { _%>
-    <%- js({src: vendorCdn(theme.vendor.js.pace)[0], integrity: vendorCdnIntegrity(theme.vendor.js.pace)[0], crossorigin: "anonymous"}) %>
-  <%_ } _%>
   <%_ if (theme.animation.enable) { _%>
     <%- css({href: vendorCdn(theme.vendor.css.aos)[0], integrity: vendorCdnIntegrity(theme.vendor.css.aos)[0], crossorigin: "anonymous"}) %>
   <%_ } _%>

@@ -897,15 +897,6 @@ google_analytics: false
 clarity: false
 ```
 
-#### Pace 进度条
-
-默认开启
-
-```yaml
-pace:
-  enable: true
-```
-
 #### Firework 鼠标特效
 
 默认开启
