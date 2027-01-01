@@ -77,13 +77,45 @@ _%>
 
 <%_ if (theme.firework.enable) { _%>
   <script>
-    var setupFirework = () => {
-      if (!<%= theme.firework.disable_on_mobile %> || !window.matchMedia('(max-width: 768px)').matches) {
-        window.firework && window.firework(JSON.parse('<%- JSON.stringify(theme.firework.options) %>'));
+    (() => {
+      const fireworkConfig = {
+        disableOnMobile: <%= JSON.stringify(Boolean(theme.firework.disable_on_mobile)) %>,
+        src: "<%= vendorCdn(theme.vendor.js.firework)[0] %>",
+        integrity: "<%= vendorCdnIntegrity(theme.vendor.js.firework)[0] || '' %>",
+        options: <%- JSON.stringify(theme.firework.options ?? {}) %>,
+      };
+
+      if (fireworkConfig.disableOnMobile && window.matchMedia("(max-width: 768px)").matches) {
+        return;
       }
-    }
+
+      if (window.__reimuFireworkInitialized) return;
+      window.__reimuFireworkInitialized = true;
+
+      const initFirework = async () => {
+        try {
+          await loadScriptOnce(fireworkConfig.src, fireworkConfig.integrity);
+          window.firework?.(fireworkConfig.options);
+        } catch (error) {
+          console.error(error);
+        }
+      };
+
+      const startFirework = () => {
+        if ("requestIdleCallback" in window) {
+          window.requestIdleCallback(initFirework, { timeout: 2000 });
+        } else {
+          setTimeout(initFirework, 0);
+        }
+      };
+
+      if (document.readyState === "complete") {
+        startFirework();
+      } else {
+        window.addEventListener("load", startFirework, { once: true });
+      }
+    })();
   </script>
-  <%- vendor('firework', { onload: "setupFirework()", defer: true }) %>
 <%_ } _%>
 
 <%_ if (theme.pjax.enable) { _%>
