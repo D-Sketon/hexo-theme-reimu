@@ -34,10 +34,14 @@ _%>
 <%- js({src: 'js/pjax_script.js', 'data-pjax': true}) %>
 
 <%_ if (theme.generator_search.enable) { _%>
-  <%- js({src: 'js/generator_search.js', defer: true}) %>
-<%_ } _%>
-
-<%_ if (theme.algolia_search.enable) { _%>
+  <script>
+    window.REIMU_SEARCH_CONFIG = {
+      type: "generator",
+      script: "<%- url_for('/js/generator_search.js', { relative: false }) %>"
+    };
+  </script>
+  <%- js({src: 'js/search.js', defer: true}) %>
+<%_ } else if (theme.algolia_search.enable) { _%>
   <script>
     var ALGOLIA_CONFIG = {
       logo: "<%- url_for('/images/algolia_logo.svg', { relative: false }) %>",
@@ -55,10 +59,20 @@ _%>
         }
       }
     };
+    window.REIMU_SEARCH_CONFIG = {
+      type: "algolia",
+      script: "<%- url_for('/js/algolia_search.js', { relative: false }) %>",
+      algolia: {
+        src: "<%= vendorCdn(theme.vendor.js.algolia)[0] %>",
+        integrity: "<%= vendorCdnIntegrity(theme.vendor.js.algolia)[0] || '' %>"
+      },
+      instantsearch: {
+        src: "<%= vendorCdn(theme.vendor.js.instantsearch)[0] %>",
+        integrity: "<%= vendorCdnIntegrity(theme.vendor.js.instantsearch)[0] || '' %>"
+      }
+    };
   </script>
-  <%- vendor('algolia', { defer: true }) %>
-  <%- vendor('instantsearch', { defer: true }) %>
-  <%- js({src: 'js/algolia_search.js', defer: true}) %>
+  <%- js({src: 'js/search.js', defer: true}) %>
 <%_ } _%>
 
 <%_ if (theme.firework.enable) { _%>
