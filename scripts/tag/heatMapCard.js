@@ -26,6 +26,11 @@ const i18n = {
     words: "palavra(s)",
     total_articles: "$1 artigo(s), $2 palavra(s)",
   },
+  de: {
+    no_articles: "Keine Artikel",
+    words: "Wort(e)",
+    total_articles: "$1 Artikel, $2 Wort(e)",
+  },
 };
 
 let asyncCss;

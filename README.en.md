@@ -411,11 +411,15 @@ clipboard:
     zh-CN: 复制成功 (*^▽^*)
     zh-TW: 複製成功 (*^▽^*)
     ja: コピー成功 (*^▽^*)
+    pt-BR: Copiado com sucesso (*^▽^*)
+    de: Erfolgreich kopiert (*^▽^*)
   fail: 
     en: Copy failed (ﾟ⊿ﾟ)ﾂ
     zh-CN: 复制失败 (ﾟ⊿ﾟ)ﾂ
     zh-TW: 複製失敗 (ﾟ⊿ﾟ)ﾂ
     ja: コピー失敗 (ﾟ⊿ﾟ)ﾂ
+    pt-BR: Falha ao copiar (ﾟ⊿ﾟ)ﾂ
+    de: Fehler beim Kopieren (ﾟ⊿ﾟ)ﾂ
   copyright:
     enable: false
     count: 50 # Add copyright notice when character count exceeds this number
@@ -449,6 +453,8 @@ comment:
     zh-CN: 说些什么吧！
     zh-TW: 說些什麼吧！
     ja: コメントを残す
+    pt-BR: Deixe um comentário
+    de: Lass einen Kommentar da
   default: waline # Default comment system used when multiple are enabled
 ```
 
@@ -783,7 +789,7 @@ rss: atom.xml
 
 ### i18n
 
-This theme provides five languages by default: `en`, `zh-CN`, `zh-TW`, `ja` and `pt-BR`. You can switch the language by modifying the `language` in the outer `_config.yml`.
+This theme provides six languages by default: `en`, `zh-CN`, `zh-TW`, `ja`, `pt-BR` and `de`. You can switch the language by modifying the `language` in the outer `_config.yml`.
 
 ```yaml
 language: zh-CN
@@ -1033,6 +1039,8 @@ outdate:
     zh-CN: 本文最后更新于 {time}，请注意文中内容可能已不适用。
     zh-TW: 本文最後更新於 {time}，請注意文中內容可能已不適用。
     ja: この記事は最終更新日：{time}。記載内容が現在有効でない可能性がありますのでご注意ください。
+    pt-BR: Este artigo foi atualizado pela última vez em {time}. Observe que o conteúdo pode não ser mais aplicável.
+    de: Dieser Artikel wurde zuletzt am {time} aktualisiert. Bitte beachte, dass der Inhalt veraltet sein könnte.
 ```
 
 #### Sponsorship (v0.3.2+)
@@ -1047,6 +1055,8 @@ sponsor:
     zh-TW: 請作者喝杯咖啡吧
     en: Buy me a coffee
     ja: コーヒーを買ってください
+    pt-BR: Compre-me um café
+    de: Spendiere mir einen Kaffee
   icon:
     url: "../images/taichi.png" # Sponsorship icon, path relative to css/style.css, so need to go up one level to find images folder
     rotate: true # Rotate icon?
@@ -1618,6 +1628,8 @@ preloader:
     zh-TW: 少女祈禱中...
     en: Loading...
     ja: 少女祈祷中...
+    pt-BR: Carregando...
+    de: Lädt...
   icon: # if the icon is empty, the default svg is used, which is inlined to ensure the loading speed of the first screen. You can fill in a link to customize the loading icon, such as '/images/taichi.png'
   rotate: true
 ```

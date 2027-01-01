@@ -413,11 +413,15 @@ clipboard:
     zh-CN: 复制成功 (*^▽^*)
     zh-TW: 複製成功 (*^▽^*)
     ja: コピー成功 (*^▽^*)
+    pt-BR: Copiado com sucesso (*^▽^*)
+    de: Erfolgreich kopiert (*^▽^*)
   fail:
     en: Copy failed (ﾟ⊿ﾟ)ﾂ
     zh-CN: 复制失败 (ﾟ⊿ﾟ)ﾂ
     zh-TW: 複製失敗 (ﾟ⊿ﾟ)ﾂ
     ja: コピー失敗 (ﾟ⊿ﾟ)ﾂ
+    pt-BR: Falha ao copiar (ﾟ⊿ﾟ)ﾂ
+    de: Fehler beim Kopieren (ﾟ⊿ﾟ)ﾂ
   copyright:
     enable: false
     count: 50 # 大于多少字符添加版权声明
@@ -451,6 +455,8 @@ comment:
     zh-CN: 说些什么吧！
     zh-TW: 說些什麼吧！
     ja: コメントを残す
+    pt-BR: Deixe um comentário
+    de: Lass einen Kommentar da
   default: waline # 多评论下，默认使用的评论系统
 ```
 
@@ -784,7 +790,7 @@ rss: atom.xml
 
 ### i18n
 
-本主题默认提供 `en`、`zh-CN`、`zh-TW`、`ja` 和 `pt-BR` 五种语言，可以在外层 `_config.yml` 中修改 `language` 来切换语言
+本主题默认提供 `en`、`zh-CN`、`zh-TW`、`ja`、`pt-BR` 和 `de` 六种语言，可以在外层 `_config.yml` 中修改 `language` 来切换语言
 
 ```yaml
 language: zh-CN
@@ -1034,6 +1040,8 @@ outdate:
     zh-CN: 本文最后更新于 {time}，请注意文中内容可能已不适用。
     zh-TW: 本文最後更新於 {time}，請注意文中內容可能已不適用。
     ja: この記事は最終更新日：{time}。記載内容が現在有効でない可能性がありますのでご注意ください。
+    pt-BR: Este artigo foi atualizado pela última vez em {time}. Observe que o conteúdo pode não ser mais aplicável.
+    de: Dieser Artikel wurde zuletzt am {time} aktualisiert. Bitte beachte, dass der Inhalt veraltet sein könnte.
 ```
 
 #### 赞助（v0.3.2+）
@@ -1048,6 +1056,8 @@ sponsor:
     zh-TW: 請作者喝杯咖啡吧
     en: Buy me a coffee
     ja: コーヒーを買ってください
+    pt-BR: Compre-me um café
+    de: Spendiere mir einen Kaffee
   icon:
     url: "../images/taichi.png" # 赞助图标，相对于 css/style.css 的路径，所以需要向上一级才能找到 images 文件夹
     rotate: true # 是否旋转图标
@@ -1624,6 +1634,8 @@ preloader:
     zh-TW: 少女祈禱中...
     en: Loading...
     ja: 少女祈祷中...
+    pt-BR: Carregando...
+    de: Lädt...
   icon: # 不填默认使用内链的svg（保证首屏加载速度），你可以填入一个链接来自定义加载图标，如 '/images/taichi.png'
   rotate: true
 ```

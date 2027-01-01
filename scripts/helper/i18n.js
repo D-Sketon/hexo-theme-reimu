@@ -13,6 +13,7 @@ function getPostsByLangHelper(lang) {
     "zh-CN": {},
     "zh-TW": {},
     "pt-BR": {},
+    de: {},
   };
   this.site.posts.each((post) => {
     if (post.lang) {
