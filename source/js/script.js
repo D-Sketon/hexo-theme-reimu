@@ -218,6 +218,31 @@ window.throttle = (func, limit) => {
   }
 })();
 
+var loadStyleOnce = (() => {
+  const cache = new Map();
+  return (href, integrity) => {
+    if (cache.has(href)) return cache.get(href);
+    const promise = new Promise((resolve, reject) => {
+      const link = document.createElement("link");
+      link.rel = "stylesheet";
+      link.href = href;
+      if (integrity) {
+        link.integrity = integrity;
+        link.crossOrigin = "anonymous";
+      }
+      link.onload = () => resolve();
+      link.onerror = () => {
+        cache.delete(href);
+        link.remove();
+        reject(new Error(`Failed to load stylesheet: ${href}`));
+      };
+      document.head.appendChild(link);
+    });
+    cache.set(href, promise);
+    return promise;
+  };
+})();
+
 var loadScriptOnce = (() => {
   const cache = new Map();
   return (src, integrity) => {

@@ -206,6 +206,131 @@ _$$("img[loading='lazy']").forEach((element) => {
   element.addEventListener("error", markLoaded, { once: true });
 });
 
+// photoswipe: load css and modules only on first image click
+(() => {
+  const config = window.REIMU_CONFIG.photoswipe;
+  if (!config?.css || !config.lightbox || !config.core) return;
+
+  if (window.__reimuPhotoSwipeCleanup) {
+    window.__reimuPhotoSwipeCleanup();
+  }
+
+  let disposed = false;
+  let instances = null;
+  let loading = null;
+  let lightboxPromise = null;
+  let corePromise = null;
+
+  const load = () => {
+    if (instances) return Promise.resolve(instances);
+    if (loading) return loading;
+    loading = (async () => {
+      await loadStyleOnce(config.css.src, config.css.integrity);
+      if (!lightboxPromise) {
+        lightboxPromise = safeImport(
+          config.lightbox.src,
+          config.lightbox.integrity
+        );
+      }
+      if (!corePromise) {
+        corePromise = safeImport(config.core.src, config.core.integrity);
+      }
+      const [lightboxModule] = await Promise.all([
+        lightboxPromise,
+        corePromise,
+      ]);
+      const PhotoSwipeLightbox = lightboxModule.default;
+      if (disposed) return null;
+      const result = {};
+      for (const selector of [".article-entry", ".article-gallery"]) {
+        if (_$$(`${selector} a.article-gallery-item`).length) {
+          const lightbox = new PhotoSwipeLightbox({
+            gallery: selector,
+            children: "a.article-gallery-item",
+            pswpModule: () => corePromise,
+          });
+          lightbox.init();
+          result[selector] = lightbox;
+        }
+      }
+      instances = result;
+      return result;
+    })().catch((error) => {
+      loading = null;
+      lightboxPromise = null;
+      corePromise = null;
+      throw error;
+    });
+    return loading;
+  };
+
+  const onClick = async (event) => {
+    if (instances) return;
+    const anchor = event.target.closest?.("a.article-gallery-item");
+    if (!anchor) return;
+
+    let selector = null;
+    let gallery = null;
+    if (anchor.closest(".article-entry")) {
+      selector = ".article-entry";
+      gallery = anchor.closest(".article-entry");
+    } else if (anchor.closest(".article-gallery")) {
+      selector = ".article-gallery";
+      gallery = anchor.closest(".article-gallery");
+    }
+    if (!gallery || !selector) return;
+
+    event.preventDefault();
+    try {
+      const loaded = await load();
+      if (disposed || !anchor.isConnected || !loaded) return;
+      const lightbox = loaded[selector];
+      if (!lightbox) return;
+      const children = [...gallery.querySelectorAll("a.article-gallery-item")];
+      const index = children.indexOf(anchor);
+      if (index < 0) return;
+      lightbox.loadAndOpen(
+        index,
+        { gallery },
+        event.clientX || event.clientY
+          ? { x: event.clientX, y: event.clientY }
+          : null
+      );
+    } catch (error) {
+      console.error(error);
+      if (anchor.href) {
+        const fallback = document.createElement("a");
+        fallback.href = anchor.href;
+        fallback.target = anchor.target || "_blank";
+        fallback.rel = "noopener noreferrer";
+        fallback.click();
+      }
+    }
+  };
+
+  const cleanup = () => {
+    disposed = true;
+    document.removeEventListener("click", onClick);
+    window.removeEventListener("pjax:send", cleanup);
+    if (instances) {
+      Object.values(instances).forEach((lightbox) => {
+        try {
+          lightbox.destroy();
+        } catch {}
+      });
+      instances = null;
+    }
+    loading = null;
+    if (window.__reimuPhotoSwipeCleanup === cleanup) {
+      delete window.__reimuPhotoSwipeCleanup;
+    }
+  };
+
+  document.addEventListener("click", onClick);
+  window.addEventListener("pjax:send", cleanup);
+  window.__reimuPhotoSwipeCleanup = cleanup;
+})();
+
 // to top
 (() => {
   const sidebarTop = _$(".sidebar-top");

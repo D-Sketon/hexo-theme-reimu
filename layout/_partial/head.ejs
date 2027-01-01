@@ -93,7 +93,6 @@
     <%- favicon_tag(theme.favicon) %>
   <%_ } _%>
   <%- css('css/style') %>
-  <%- asyncCss({href: vendorCdn(theme.vendor.css.photoswipe)[0], integrity: vendorCdnIntegrity(theme.vendor.css.photoswipe)[0], crossorigin: "anonymous"}) %>
   <%_ if (theme.math.enable) { _%>
     <%_ if (theme.math.katex.enable) { _%>
       <%- asyncCss({href: vendorCdn(theme.vendor.css.katex)[0], integrity: vendorCdnIntegrity(theme.vendor.css.katex)[0], crossorigin: "anonymous"}) %>

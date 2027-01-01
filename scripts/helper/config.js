@@ -15,6 +15,16 @@ hexo.extend.helper.register("themeConfig", function () {
     }
   };
 
+  const vendorAsset = (value) => {
+    if (!value) return null;
+    const vendorCdn = hexo.extend.helper.get("vendorCdn");
+    const vendorCdnIntegrity = hexo.extend.helper.get("vendorCdnIntegrity");
+    return {
+      src: vendorCdn(value)[0],
+      integrity: vendorCdnIntegrity(value)[0] || "",
+    };
+  };
+
   const licenseType = this._p(
     "article_copyright.license_content",
     (config.article_copyright?.content?.license_type || "").toUpperCase()
@@ -66,6 +76,11 @@ hexo.extend.helper.register("themeConfig", function () {
   }
 
   addConfig("dark_mode", this.darkMode());
+  addConfig("photoswipe", {
+    css: vendorAsset(config.vendor?.css?.photoswipe),
+    lightbox: vendorAsset(config.vendor?.js?.photoswipe_lightbox),
+    core: vendorAsset(config.vendor?.js?.photoswipe),
+  });
 
   return `<script>${_global.join("")}</script>`;
 });
