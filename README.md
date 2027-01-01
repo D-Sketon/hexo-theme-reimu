@@ -1721,10 +1721,10 @@ hexo-theme-reimu 的 `vendor` 结构非常灵活，其支持以下几种形式�
 
 ```yaml
 js:
-  clipboard: # 使用 SRI 校验
-    src: webcache|clipboard@2.0.11/dist/clipboard.min.js
-    integrity: sha384-J08i8An/QeARD9ExYpvphB8BsyOj3Gh2TSh1aLINKO3L0cMSH2dN3E22zFoXEi0Q
-  lazysizes: webcache|lazysizes@5.3.2/lazysizes.min.js # 不使用 SRI 校验
+  lazysizes: # 使用 SRI 校验
+    src: webcache|lazysizes@5.3.2/lazysizes.min.js
+    integrity: sha384-3gT/vsepWkfz/ff7PpWNUeMzeWoH3cDhm/A8jM7ouoAK0/fP/9bcHHR5kHq2nf+e
+  mermaid: webcache|mermaid@11.16.0/dist/mermaid.min.js # 不使用 SRI 校验
 ```
 
 以上两种形式均支持，建议对外部 CDN 资源使用 SRI 校验，以确保资源的完整性。

@@ -61,10 +61,6 @@
     });
   });
 
-  if (!window.ClipboardJS) {
-    return;
-  }
-
   const tips = window.REIMU_CONFIG?.clipboard_tips || {};
 
   // 获取本地化文本
@@ -78,11 +74,67 @@
     return defaultText;
   };
 
+  const fallbackCopy = (value) => {
+    const isRTL = document.documentElement.getAttribute("dir") === "rtl";
+    const fakeElement = document.createElement("textarea");
+    // Prevent zooming on iOS
+    fakeElement.style.fontSize = "12pt";
+    fakeElement.style.border = "0";
+    fakeElement.style.padding = "0";
+    fakeElement.style.margin = "0";
+    fakeElement.style.position = "absolute";
+    fakeElement.style[isRTL ? "right" : "left"] = "-9999px";
+    fakeElement.style.top = `${window.pageYOffset || document.documentElement.scrollTop}px`;
+    fakeElement.setAttribute("readonly", "");
+    fakeElement.value = value;
+    document.body.appendChild(fakeElement);
+
+    fakeElement.select();
+    fakeElement.setSelectionRange(0, fakeElement.value.length);
+    let copied = false;
+    try {
+      copied = document.execCommand("copy");
+    } catch {
+      copied = false;
+    }
+    fakeElement.remove();
+    return copied;
+  };
+
+  const copyText = async (value) => {
+    if (navigator.clipboard?.writeText && window.isSecureContext) {
+      try {
+        await navigator.clipboard.writeText(value);
+        return true;
+      } catch {
+        // fall through to fallback
+      }
+    }
+    return fallbackCopy(value);
+  };
+
+  const showCopyTip = (trigger, success) => {
+    const icon = success ? "icon-check" : "icon-times";
+    trigger.classList.add(icon);
+    trigger.classList.remove("icon-copy");
+    const tipText = success
+      ? getLocalizedText(tips.success, "Copy successfully (*^▽^*)")
+      : getLocalizedText(tips.fail, "Copy failed (ﾟ⊿ﾟ)ﾂ");
+    const tooltip = _$("#copy-tooltip");
+    tooltip.innerText = tipText;
+    tooltip.style.opacity = 1;
+    setTimeout(() => {
+      tooltip.style.opacity = 0;
+      trigger.classList.add("icon-copy");
+      trigger.classList.remove(icon);
+    }, 1000);
+  };
+
   // 代码复制
-  const clipboard = new ClipboardJS(".code-copy", {
-    text: (trigger) => {
+  _$$(".code-copy").forEach((element) => {
+    element.off("click").on("click", async () => {
       const codeElement =
-        trigger.parentNode.parentNode.parentNode.querySelector("td.code");
+        element.parentNode.parentNode.parentNode.querySelector("td.code");
       let selectedText = codeElement?.innerText || "";
 
       if (
@@ -91,49 +143,15 @@
       ) {
         selectedText += "\n\n" + (tips.copyright?.content ?? "");
       }
-      return selectedText;
-    },
-  });
-  clipboard.on("success", (e) => {
-    e.trigger.classList.add("icon-check");
-    e.trigger.classList.remove("icon-copy");
-    const successText = getLocalizedText(
-      tips.success,
-      "Copy successfully (*^▽^*)",
-    );
-    _$("#copy-tooltip").innerText = successText;
-    _$("#copy-tooltip").style.opacity = 1;
-    setTimeout(() => {
-      _$("#copy-tooltip").style.opacity = 0;
-      e.trigger.classList.add("icon-copy");
-      e.trigger.classList.remove("icon-check");
-    }, 1000);
-    e.clearSelection();
-  });
 
-  clipboard.on("error", (e) => {
-    e.trigger.classList.add("icon-times");
-    e.trigger.classList.remove("icon-copy");
-    const failText = getLocalizedText(tips.fail, "Copy failed (ﾟ⊿ﾟ)ﾂ");
-    _$("#copy-tooltip").innerText = failText;
-    _$("#copy-tooltip").style.opacity = 1;
-    setTimeout(() => {
-      _$("#copy-tooltip").style.opacity = 0;
-      e.trigger.classList.add("icon-copy");
-      e.trigger.classList.remove("icon-times");
-    }, 1000);
+      const copied = selectedText ? await copyText(selectedText) : false;
+      showCopyTip(element, copied);
+      if (copied) {
+        element.focus({ preventScroll: true });
+        window.getSelection()?.removeAllRanges();
+      }
+    });
   });
-
-  // Clean up on PJAX
-  if (window.Pjax) {
-    window.addEventListener(
-      "pjax:send",
-      () => {
-        clipboard.destroy();
-      },
-      { once: true },
-    );
-  }
 
   // Since we add code-closed class to the figure element, we need to refresh AOS
   window.AOS?.refresh();
