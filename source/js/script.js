@@ -218,6 +218,30 @@ window.throttle = (func, limit) => {
   }
 })();
 
+var loadScriptOnce = (() => {
+  const cache = new Map();
+  return (src, integrity) => {
+    if (cache.has(src)) return cache.get(src);
+    const promise = new Promise((resolve, reject) => {
+      const script = document.createElement("script");
+      script.src = src;
+      if (integrity) {
+        script.integrity = integrity;
+        script.crossOrigin = "anonymous";
+      }
+      script.onload = () => resolve();
+      script.onerror = () => {
+        cache.delete(src);
+        script.remove();
+        reject(new Error(`Failed to load script: ${src}`));
+      };
+      document.head.appendChild(script);
+    });
+    cache.set(src, promise);
+    return promise;
+  };
+})();
+
 var safeImport = async (url, integrity) => {
   if (!integrity) {
     return import(url);

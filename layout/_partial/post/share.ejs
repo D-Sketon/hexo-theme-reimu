@@ -3,7 +3,13 @@
     <a href="<%= shareLink(post, share) %>" <% if (share !== "weixin") { %>target="_blank" rel="noopener noreferrer"<% } %> title="<%= post.title %>">
       <div class="share-icon icon icon-<%- share %>">
         <%_ if (share === 'weixin') { _%>
-          <div id="share-weixin">
+          <div
+            id="share-weixin"
+            data-snapdom-src="<%= vendorCdn(theme.vendor.js.snapdom)[0] %>"
+            data-snapdom-integrity="<%= vendorCdnIntegrity(theme.vendor.js.snapdom)[0] || '' %>"
+            data-qrcode-src="<%= vendorCdn(theme.vendor.js.qrcode)[0] %>"
+            data-qrcode-integrity="<%= vendorCdnIntegrity(theme.vendor.js.qrcode)[0] || '' %>"
+          >
             <div class="share-weixin-dom">
               <div class="share-weixin-content">
                 <img id="share-weixin-banner"> 

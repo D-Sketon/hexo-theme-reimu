@@ -461,41 +461,66 @@ _$(".share-icon.icon-weixin")
         el.addEventListener("transitionend", onEnd);
       }
     }
-    // if contains img return
-    if (_$(".share-weixin-canvas").children.length) {
+    const canvas = shareWeixin.querySelector(".share-weixin-canvas");
+    if (canvas.children.length) {
       return;
     }
-    const { cover, excerpt, description, title, stripContent, author } =
-      window.REIMU_POST;
-    _$("#share-weixin-banner").src = cover;
-    _$("#share-weixin-title").innerText = title;
-    _$("#share-weixin-desc").innerText = excerpt || description || stripContent;
-    _$("#share-weixin-author").innerText = "By: " + author;
-    QRCode.toDataURL(window.REIMU_POST.url, function (error, dataUrl) {
-      if (error) {
-        console.error(error);
-        return;
-      }
-      _$("#share-weixin-qr").src = dataUrl;
-      snapdom
-        .toPng(_$(".share-weixin-dom"))
-        .then((img) => {
-          _$(".share-weixin-canvas").appendChild(img);
-        })
-        .catch(() => {
-          // we assume that the error is caused by the browser's security policy
-          // so we will remove the banner and try again
-          _$("#share-weixin-banner").remove();
+    const post = window.REIMU_POST;
+    const { cover, excerpt, description, title, stripContent, author } = post;
+    const banner = shareWeixin.querySelector("#share-weixin-banner");
+    banner.src = cover;
+    shareWeixin.querySelector("#share-weixin-title").innerText = title;
+    shareWeixin.querySelector("#share-weixin-desc").innerText =
+      excerpt || description || stripContent;
+    shareWeixin.querySelector("#share-weixin-author").innerText = "By: " + author;
+
+    if (shareWeixin.dataset.loading === "true") return;
+    shareWeixin.dataset.loading = "true";
+    Promise.all([
+      loadScriptOnce(
+        shareWeixin.dataset.qrcodeSrc,
+        shareWeixin.dataset.qrcodeIntegrity
+      ),
+      loadScriptOnce(
+        shareWeixin.dataset.snapdomSrc,
+        shareWeixin.dataset.snapdomIntegrity
+      ),
+    ])
+      .then(() => {
+        if (!shareWeixin.isConnected) return;
+        shareWeixin.dataset.loading = "false";
+        QRCode.toDataURL(post.url, function (error, dataUrl) {
+          if (error) {
+            console.error(error);
+            return;
+          }
+          if (!shareWeixin.isConnected) return;
+          shareWeixin.querySelector("#share-weixin-qr").src = dataUrl;
+          const dom = shareWeixin.querySelector(".share-weixin-dom");
           snapdom
-            .toPng(_$(".share-weixin-dom"))
+            .toPng(dom)
             .then((img) => {
-              _$(".share-weixin-canvas").appendChild(img);
+              if (shareWeixin.isConnected) canvas.appendChild(img);
             })
             .catch(() => {
-              console.error("Failed to generate weixin share image.");
+              // we assume that the error is caused by the browser's security policy
+              // so we will remove the banner and try again
+              banner.remove();
+              snapdom
+                .toPng(dom)
+                .then((img) => {
+                  if (shareWeixin.isConnected) canvas.appendChild(img);
+                })
+                .catch(() => {
+                  console.error("Failed to generate weixin share image.");
+                });
             });
         });
-    });
+      })
+      .catch((error) => {
+        if (shareWeixin.isConnected) shareWeixin.dataset.loading = "false";
+        console.error(error);
+      });
   });
 
 var imgElement = _$("#header > img");

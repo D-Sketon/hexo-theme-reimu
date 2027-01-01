@@ -226,10 +226,6 @@ _%>
       <%- js({ src: 'js/tabs.js', 'data-pjax': true, defer: true }) %>
       <%- js({ src: 'js/gallery.js', 'data-pjax': true, defer: true }) %>
       <%- js({ src: 'js/tagRoulette.js', 'data-pjax': true, defer: true }) %>
-      <%_ if (Array.isArray(theme.share) && theme.share.includes("weixin")) { _%>
-        <%- vendor('snapdom', { defer: true, 'data-pjax': true }) %>
-        <%- vendor('qrcode', { defer: true, 'data-pjax': true }) %>
-      <%_ } _%>
       <script type="module" data-pjax>
         (async () => {
           const PhotoSwipeLightbox = (await safeImport("<%- vendorCdn(theme.vendor.js.photoswipe_lightbox) %>", "<%- vendorCdnIntegrity(theme.vendor.js.photoswipe_lightbox) %>")).default;
