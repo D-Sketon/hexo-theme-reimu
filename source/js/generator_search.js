@@ -12,29 +12,52 @@
   const baseUrl = window.REIMU_CONFIG?.relative;
   const searchUrl = baseUrl ? `${baseUrl}search.json`
     : "/search.json";
-  fetch(searchUrl)
-    .then((response) => {
-      if (!response.ok) {
-        throw new Error("Network response was not ok " + response.statusText);
-      }
-      return response.json();
-    })
-    .then((data) => {
-      _$("#search-form")
-        .off("submit")
-        .on("submit", (event) => {
-          event.preventDefault();
-          const inputText = _$("#search-text").value;
-          searchResult.innerHTML = "";
-          pagination.innerHTML = "";
-          currentPage = 1;
-          if (inputText) {
+  let searchData = null;
+  let searchPromise = null;
+  const handleError = (error) =>
+    console.error("There has been a problem with your fetch operation:", error);
+
+  const loadSearch = () => {
+    if (searchData) return Promise.resolve(searchData);
+    if (!searchPromise) {
+      searchPromise = fetch(searchUrl)
+        .then((response) => {
+          if (!response.ok) {
+            throw new Error("Network response was not ok " + response.statusText);
+          }
+          return response.json();
+        })
+        .then((data) => {
+          searchData = Array.isArray(data) ? data : [];
+          return searchData;
+        })
+        .catch((error) => {
+          searchPromise = null;
+          throw error;
+        });
+    }
+    return searchPromise;
+  };
+
+  _$("#search-form")
+    .off("submit")
+    .on("submit", (event) => {
+      event.preventDefault();
+      const inputText = _$("#search-text").value;
+      searchResult.innerHTML = "";
+      pagination.innerHTML = "";
+      currentPage = 1;
+      if (inputText) {
+        loadSearch()
+          .then((data) => {
+            if (_$("#search-text").value !== inputText) return;
+            const query = inputText.toLowerCase();
             const hits = data.filter((post) => {
               return (
                 (post.title &&
-                  post.title.toLowerCase().includes(inputText.toLowerCase())) ||
+                  post.title.toLowerCase().includes(query)) ||
                 (post.content &&
-                  post.content.toLowerCase().includes(inputText.toLowerCase()))
+                  post.content.toLowerCase().includes(query))
               );
             });
 
@@ -76,14 +99,9 @@
             });
 
             displayHits(hits, currentPage, itemsPerPage);
-          }
-        });
-    })
-    .catch((error) => {
-      console.error(
-        "There has been a problem with your fetch operation:",
-        error
-      );
+          })
+          .catch(handleError);
+      }
     });
 
   function displayHits(hits, page, itemsPerPage) {
@@ -91,12 +109,12 @@
     const start = (page - 1) * itemsPerPage;
     const end = start + itemsPerPage;
     hits.slice(start, end).forEach((hit) => {
-      searchResult.insertAdjacentHTML(
-        "beforeend",
-        `<a href="${hit.url}" class="reimu-hit-item-link" title="${
-          hit.title || ""
-        }">${hit.title}</a>`
-      );
+      const link = document.createElement("a");
+      link.href = hit.url || "#";
+      link.className = "reimu-hit-item-link";
+      link.title = hit.title || "";
+      link.textContent = hit.title || "";
+      searchResult.appendChild(link);
     });
   }
 
@@ -142,6 +160,7 @@
         _$("#nav-search-btn")?.focus();
       }
       popup.__closePopup = closePopup;
+      loadSearch().catch(handleError);
     });
 
   _$(".popup-btn-close")
