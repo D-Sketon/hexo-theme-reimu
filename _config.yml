@@ -823,9 +823,6 @@ vendor:
   unpkg: https://unpkg.com/
   webcache: https://npm.webcache.cn/
   js:
-    lazysizes:
-      src: webcache|lazysizes@5.3.2/lazysizes.min.js
-      integrity: sha384-3gT/vsepWkfz/ff7PpWNUeMzeWoH3cDhm/A8jM7ouoAK0/fP/9bcHHR5kHq2nf+e
     photoswipe:
       src: webcache|photoswipe@5.4.4/dist/photoswipe.esm.min.js
       integrity: sha384-WkkO3GCmgkC3VQWpaV8DqhKJqpzpF9JoByxDmnV8+oTJ7m3DfYEWX1fu1scuS4+s

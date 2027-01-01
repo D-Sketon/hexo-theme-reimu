@@ -8,13 +8,13 @@
           <a class="post-link" href="<%= url_for_lang(c.url, {relative: false}) %>" aria-label="<%= c.name %>" title="<%= c.name %>"></a>
           <div class="post-categories-cover">
             <%_ if (content.cover) { _%>
-              <img data-src="<%- url_for(content.cover, {relative: false}) %>" data-sizes="auto" alt="<%= c.name %>" class="lazyload">
+              <img src="<%- url_for(content.cover, {relative: false}) %>" loading="lazy" decoding="async" fetchpriority="low" alt="<%= c.name %>">
             <%_ } else { _%>
               <%_ let cover = randomCover(); _%>
               <%_ if (cover) { _%>
-                <img data-src="<%= cover %>" data-sizes="auto" alt="<%= c.name %>" class="lazyload">
+                <img src="<%= cover %>" loading="lazy" decoding="async" fetchpriority="low" alt="<%= c.name %>">
               <%_ } else { _%>
-                <img data-src="<%- url_for(theme.banner, {relative: false}) %>" data-sizes="auto" alt="<%= c.name %>" class="lazyload">
+                <img src="<%- url_for(theme.banner, {relative: false}) %>" loading="lazy" decoding="async" fetchpriority="low" alt="<%= c.name %>">
               <%_ } _%>
             <%_ } _%>
             <h2><%= c.name %></h2>

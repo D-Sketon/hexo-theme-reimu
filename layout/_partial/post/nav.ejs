@@ -10,13 +10,13 @@
       <%_ const postByLang = get_post_by_lang(navPost.permalink, post.lang); _%>
       <div class="article-nav-link-wrap <%= item.side %>">
         <%_ if (navPost.cover && !navPost.cover.startsWith('rgb')) { _%>
-          <img data-src="<%- url_for(navPost.cover, {relative: false}) %>" data-sizes="auto" alt="<%= postByLang.title %>" class="lazyload">
+          <img src="<%- url_for(navPost.cover, {relative: false}) %>" loading="lazy" decoding="async" fetchpriority="low" alt="<%= postByLang.title %>">
         <%_ } else { _%>
           <%_ let cover = randomCover(); _%>
           <%_ if (cover) { _%>
-            <img data-src="<%= cover %>" data-sizes="auto" alt="<%= postByLang.title %>" class="lazyload">
+            <img src="<%= cover %>" loading="lazy" decoding="async" fetchpriority="low" alt="<%= postByLang.title %>">
           <%_ } else { _%>
-            <img data-src="<%- url_for(theme.banner, {relative: false}) %>" data-sizes="auto" alt="<%= postByLang.title %>" class="lazyload">
+            <img src="<%- url_for(theme.banner, {relative: false}) %>" loading="lazy" decoding="async" fetchpriority="low" alt="<%= postByLang.title %>">
           <%_ } _%>
         <%_ } _%>
         <a href="<%- url_for_lang(navPost.path, {relative: false}) %>" aria-label="<%= item.caption %>: <%= postByLang.title || 'no title' %>" title="<%= item.caption %>: <%= postByLang.title || 'no title' %>"></a>

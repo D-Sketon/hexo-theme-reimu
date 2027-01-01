@@ -10,13 +10,13 @@
     <%_ } _%>
     <div class=<% if (even === true) { %>"post-cover left"<% } else { %>"post-cover right"<% } %>>
       <%_ if (post.cover && !post.cover.startsWith("rgb")) { _%>
-        <img data-src="<%- url_for(post.cover, {relative: false}) %>" data-sizes="auto" alt="<%= post.title %>" class="lazyload">
+        <img src="<%- url_for(post.cover, {relative: false}) %>" loading="lazy" decoding="async" fetchpriority="low" alt="<%= post.title %>">
       <%_ } else { _%>
         <%_ let cover = randomCover(); _%>
         <%_ if (cover) { _%>
-          <img data-src="<%= cover %>" data-sizes="auto" alt="<%= post.title %>" class="lazyload">
+          <img src="<%= cover %>" loading="lazy" decoding="async" fetchpriority="low" alt="<%= post.title %>">
         <%_ } else { _%>
-          <img data-src="<%- url_for(theme.banner, {relative: false}) %>" data-sizes="auto" alt="<%= post.title %>" class="lazyload">
+          <img src="<%- url_for(theme.banner, {relative: false}) %>" loading="lazy" decoding="async" fetchpriority="low" alt="<%= post.title %>">
         <%_ } _%>
       <%_ } _%>
     </div>

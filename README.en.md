@@ -1714,10 +1714,10 @@ Additionally, `vendor` supports SRI (Subresource Integrity) verification. You ca
 
 ```yaml
 js:
-  lazysizes: # Using SRI verification
-    src: webcache|lazysizes@5.3.2/lazysizes.min.js
-    integrity: sha384-3gT/vsepWkfz/ff7PpWNUeMzeWoH3cDhm/A8jM7ouoAK0/fP/9bcHHR5kHq2nf+e
-  mermaid: webcache|mermaid@11.16.0/dist/mermaid.min.js # Without SRI verification
+  mermaid: # Using SRI verification
+    src: webcache|mermaid@11.16.0/dist/mermaid.min.js
+    integrity: sha384-T/0lMUdJpd2S1ZHtRiofG3htU3xPCrFVeAQ1UUE2TJwlEJSV5NUwn30kP28n238E
+  katex: webcache|katex@0.16.47/dist/katex.min.js # Without SRI verification
 ```
 
 Both formats are supported. It's recommended to use SRI verification for external CDN resources to ensure resource integrity.

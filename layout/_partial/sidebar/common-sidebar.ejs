@@ -3,7 +3,7 @@
   <%_ showMenu = theme.sidebar.menu; _%>
 <%_ } _%>
 <div class="sidebar-author">
-  <img data-src="<%- url_for('/avatar/' + theme.avatar, {relative: false}) %>" data-sizes="auto" alt="<%= config.author %>" class="lazyload">
+  <img src="<%- url_for('/avatar/' + theme.avatar, {relative: false}) %>" loading="lazy" decoding="async" fetchpriority="low" alt="<%= config.author %>">
   <div class="sidebar-author-name"><%= config.author %></div>
   <div class="sidebar-description"><%= config.description%></div>
 </div>
