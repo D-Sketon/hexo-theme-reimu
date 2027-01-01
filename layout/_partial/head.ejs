@@ -115,9 +115,6 @@
   <%_ if (theme.animation.enable) { _%>
     <%- css({href: vendorCdn(theme.vendor.css.aos)[0], integrity: vendorCdnIntegrity(theme.vendor.css.aos)[0], crossorigin: "anonymous"}) %>
   <%_ } _%>
-  <%_ if (theme.player.aplayer.enable) { _%>
-    <%- asyncCss({href: vendorCdn(theme.vendor.css.aplayer)[0], integrity: vendorCdnIntegrity(theme.vendor.css.aplayer)[0], crossorigin: "anonymous"}) %>
-  <%_ } _%>
   <%_ if (theme.injector.head_end) { _%>
     <%- render(theme.injector.head_end, 'html'); %>
   <%_ } _%>

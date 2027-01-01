@@ -357,10 +357,36 @@ _%>
 <%_ } _%>
 
 <%_ if (theme.player.aplayer.enable) { _%>
-  <%_ if (!theme.player.meting.enable) { _%>
-    <script>
-    var setupAPlayer = () => {
-      if (!<%= theme.player.disable_on_mobile %> || !window.matchMedia('(max-width: 768px)').matches) {
+  <script>
+    (() => {
+      const playerConfig = {
+        disableOnMobile: <%= JSON.stringify(Boolean(theme.player.disable_on_mobile)) %>,
+        css: {
+          src: "<%= vendorCdn(theme.vendor.css.aplayer)[0] %>",
+          integrity: "<%= vendorCdnIntegrity(theme.vendor.css.aplayer)[0] || '' %>",
+        },
+        aplayer: {
+          src: "<%= vendorCdn(theme.vendor.js.aplayer)[0] %>",
+          integrity: "<%= vendorCdnIntegrity(theme.vendor.js.aplayer)[0] || '' %>",
+        },
+<%_ if (theme.player.meting.enable) { _%>
+        meting: {
+          src: "<%= vendorCdn(theme.vendor.js.meting)[0] %>",
+          integrity: "<%= vendorCdnIntegrity(theme.vendor.js.meting)[0] || '' %>",
+        },
+        metingApi: <%- JSON.stringify(theme.player.meting.meting_api || "") %>,
+<%_ } _%>
+      };
+
+      if (playerConfig.disableOnMobile && window.matchMedia("(max-width: 768px)").matches) {
+        return;
+      }
+
+      if (window.__reimuPlayerInitialized) return;
+      window.__reimuPlayerInitialized = true;
+
+      const setupAPlayer = () => {
+<%_ if (!theme.player.meting.enable) { _%>
         const isMobile = window.matchMedia('(max-width: 959px)').matches;
         if (isMobile) {
           const aplayer = _$('#aplayer');
@@ -387,35 +413,54 @@ _%>
           listFolded: <%= JSON.stringify(theme.player.aplayer.options.listFolded ?? false) %>,
           lrcType: <%= JSON.stringify(theme.player.aplayer.options.lrcType ?? 0) %>,
         });
-      }
-    }
-    </script>
-  <%_ } else { _%>
-    <script>
-      var setupAPlayer = () => {
-        if (!<%= theme.player.disable_on_mobile %> || !window.matchMedia('(max-width: 768px)').matches) {
-          if (window.matchMedia('(max-width: 959px)').matches) {
-            const meting = _$('meting-js');
-            if (meting) {
-              meting.setAttribute('fixed', 'true');
-              const aside = meting.parentNode?.parentNode;
-              if (aside?.tagName === 'ASIDE') {
-                meting.parentNode.removeChild(meting);
-                document.body.appendChild(meting);
-              }
+<%_ } else { _%>
+        if (window.matchMedia('(max-width: 959px)').matches) {
+          const meting = _$('meting-js');
+          if (meting) {
+            meting.setAttribute('fixed', 'true');
+            const aside = meting.parentNode?.parentNode;
+            if (aside?.tagName === 'ASIDE') {
+              meting.parentNode.removeChild(meting);
+              document.body.appendChild(meting);
             }
           }
         }
+<%_ } _%>
       };
-      <%_ if (theme.player.meting.meting_api) { _%>
-        var meting_api = "<%- theme.player.meting.meting_api %>";
-      <%_ } _%>
-    </script>
-  <%_ } _%>
-  <%- vendor('aplayer', { defer: true, onload: "setupAPlayer()" }) %>
-  <%_ if (theme.player.meting.enable) { _%>
-    <%- vendor('meting', { defer: true }) %>
-  <%_ } _%>
+
+      const initPlayer = async () => {
+        try {
+          await Promise.all([
+            loadStyleOnce(playerConfig.css.src, playerConfig.css.integrity).catch(() => {}),
+            loadScriptOnce(playerConfig.aplayer.src, playerConfig.aplayer.integrity),
+          ]);
+          setupAPlayer();
+<%_ if (theme.player.meting.enable) { _%>
+          if (playerConfig.metingApi) {
+            window.meting_api = playerConfig.metingApi;
+          }
+          await loadScriptOnce(playerConfig.meting.src, playerConfig.meting.integrity);
+<%_ } _%>
+        } catch (error) {
+          console.error(error);
+        }
+      };
+
+      const startPlayer = () => {
+        if ("requestIdleCallback" in window) {
+          window.requestIdleCallback(initPlayer, { timeout: 2000 });
+        } else {
+          setTimeout(initPlayer, 0);
+        }
+      };
+
+      if (document.readyState === "complete") {
+        startPlayer();
+      } else {
+        window.addEventListener("load", startPlayer, { once: true });
+      }
+    })();
+  </script>
 <%_ } _%>
 
 <%_ if (theme.pangu.enable) { _%>
