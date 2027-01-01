@@ -10,42 +10,6 @@ const fs = require("fs");
 const path = require("path");
 const yaml = require("js-yaml");
 
-const standardTemplate = ({ name, url, desc = "", image = "", badge, remark }) => {
-  return `<div class="friend-item-wrap">
-    <a href="${url}" rel="noopener nofollow noreferrer" target="_blank"></a>
-    <div class="friend-icon-wrap">
-      <img class="no-lightbox" src="${image}" alt="${name}">
-    </div>
-    <div class="friend-info-wrap">
-      <div class="friend-name-row">
-        <div class="friend-name">${name}</div>
-        ${badge ? `<span class="friend-badge">${badge}</span>` : ""}
-      </div>
-      <div class="friend-desc">
-        ${desc}
-      </div>
-      ${remark ? `<div class="friend-remark">${remark}</div>` : ""}
-    </div>
-  </div>`;
-};
-
-const compactTemplate = ({ name, url, desc = "", image = "" }) => {
-  return `<div class="friend-item-wrap compact">
-    <a href="${url}" rel="noopener nofollow noreferrer" target="_blank"></a>
-    <div class="friend-icon-wrap compact">
-      <img class="no-lightbox" src="${image}" alt="${name}">
-    </div>
-    <div class="friend-info-wrap compact">
-      <div class="friend-name compact">
-          ${name} 
-      </div>
-      <div class="friend-desc compact">
-        ${desc}
-      </div>
-    </div>
-  </div>`;
-};
-
 const loadFile = (arg, style) => {
   if (!arg) return;
 
@@ -70,37 +34,48 @@ const shuffle = (arr) => {
   return a;
 };
 
-const detailedTemplate = ({ name, url, desc = "", image = "", badge, remark }) => {
-  return `<div class="friend-item-wrap detailed">
+const friendTemplate = (item, style) => {
+  const { name, url, desc = "", image = "", badge, remark } = item;
+  if (style === "compact") {
+    return `<div class="friend-item-wrap compact">
     <a href="${url}" rel="noopener nofollow noreferrer" target="_blank"></a>
-    <div class="friend-icon-wrap detailed">
+    <div class="friend-icon-wrap compact">
       <img class="no-lightbox" src="${image}" alt="${name}">
     </div>
-    <div class="friend-info-wrap detailed">
-      <div class="friend-name-row">
-        <div class="friend-name detailed">${name}</div>
-        ${badge ? `<span class="friend-badge detailed">${badge}</span>` : ""}
+    <div class="friend-info-wrap compact">
+      <div class="friend-name compact">
+          ${name} 
       </div>
-      <div class="friend-desc detailed">
+      <div class="friend-desc compact">
         ${desc}
       </div>
-      ${remark ? `<div class="friend-remark detailed">${remark}</div>` : ""}
+    </div>
+  </div>`;
+  }
+  const cls = style === "detailed" ? " detailed" : "";
+  return `<div class="friend-item-wrap${cls}">
+    <a href="${url}" rel="noopener nofollow noreferrer" target="_blank"></a>
+    <div class="friend-icon-wrap${cls}">
+      <img class="no-lightbox" src="${image}" alt="${name}">
+    </div>
+    <div class="friend-info-wrap${cls}">
+      <div class="friend-name-row">
+        <div class="friend-name${cls}">${name}</div>
+        ${badge ? `<span class="friend-badge${cls}">${badge}</span>` : ""}
+      </div>
+      <div class="friend-desc${cls}">
+        ${desc}
+      </div>
+      ${remark ? `<div class="friend-remark${cls}">${remark}</div>` : ""}
     </div>
   </div>`;
 };
 
-const templates = {
-  standard: standardTemplate,
-  compact: compactTemplate,
-  detailed: detailedTemplate,
-};
-
 const insertHtml = (load, style) => {
-  const tpl = templates[style] || standardTemplate;
   const list = hexo.theme.config.friends?.shuffle ? shuffle(load) : load;
   const cards = list
     .filter((item) => item?.name && item?.url)
-    .map((item) => tpl(item))
+    .map((item) => friendTemplate(item, style))
     .join("");
   return `<div class="friend-wrap${style === "compact" ? " compact" : ""}${style === "detailed" ? " detailed" : ""}" data-aos="zoom-in">${cards}</div>`;
 };
